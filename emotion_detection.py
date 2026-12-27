@@ -1,4 +1,5 @@
 """Emotion detection using the Watson NLP library."""
+import json
 import requests
 
 URL = (
@@ -9,7 +10,17 @@ HEADERS = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_sto
 
 
 def emotion_detector(text_to_analyze):
-    """Return the raw Watson NLP response text for the given text."""
+    """Return the emotion scores and the dominant emotion of the given text."""
     input_json = {"raw_document": {"text": text_to_analyze}}
     response = requests.post(URL, json=input_json, headers=HEADERS, timeout=30)
-    return response.text
+    formatted_response = json.loads(response.text)
+    emotions = formatted_response['emotionPredictions'][0]['emotion']
+    dominant_emotion = max(emotions, key=emotions.get)
+    return {
+        'anger': emotions['anger'],
+        'disgust': emotions['disgust'],
+        'fear': emotions['fear'],
+        'joy': emotions['joy'],
+        'sadness': emotions['sadness'],
+        'dominant_emotion': dominant_emotion
+    }
